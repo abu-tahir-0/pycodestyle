@@ -380,6 +380,43 @@ def a():
 """)
         self.assertNoErrors(result)
 
+    def test_method_too_many_blank_lines_before_comment(self):
+        """
+        It will not trigger E306 when a comment, preceded by too many
+        blank lines, is followed by a nested definition.
+        """
+        result = errors_from_src("""
+def a():
+    x = 1
+
+
+    # comment
+    def b():
+        pass
+""")
+        self.assertEqual([
+            'E303:6:5',  # comment
+        ], result)
+
+    def test_method_comment_between_blank_lines(self):
+        """
+        It will not trigger E306 when a nested definition is preceded by
+        a comment that is itself preceded by too many blank lines.
+        """
+        result = errors_from_src("""
+def a():
+    x = 1
+
+
+    # comment
+
+    def b():
+        pass
+""")
+        self.assertEqual([
+            'E303:6:5',  # comment
+        ], result)
+
 
 class TestBlankLinesTwisted(BlankLinesTestCase):
     """
